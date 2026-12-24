@@ -1,0 +1,55 @@
+{
+    "name": "fintech/livecoding-prep",
+    "description": "Fintech Senior PHP Engineer L3 live coding preparation tasks",
+    "type": "project",
+    "require": {
+        "php": ">=8.2"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "FintechLiveCoding\\": "src/"
+        },
+        "classmap": []
+    },
+    "autoload-dev": {
+        "classmap": [
+            "task-01/",
+            "task-02/",
+            "task-03/",
+            "task-04/",
+            "task-05/",
+            "task-06/",
+            "task-07/",
+            "task-08/",
+            "task-09/",
+            "task-10/",
+            "task-11/",
+            "task-12/",
+            "task-13/",
+            "task-14/",
+            "task-15/",
+            "task-16/",
+            "task-17/",
+            "task-18/",
+            "task-19/",
+            "task-20/",
+            "task-21/",
+            "task-22/",
+            "task-23/",
+            "task-24/",
+            "task-25/",
+            "task-26/",
+            "task-27/",
+            "task-28/",
+            "task-29/",
+            "task-30/"
+        ]
+    },
+    "scripts": {
+        "test": "phpunit --testdox",
+        "t": "bash bin/task"
+    }
+}

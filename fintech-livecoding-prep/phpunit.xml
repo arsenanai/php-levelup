@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit
+    bootstrap="vendor/autoload.php"
+    colors="true"
+    testdox="true"
+    cacheResult="false"
+>
+    <testsuites>
+        <testsuite name="Fintech LiveCoding Tasks">
+            <directory>task-*/tests</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

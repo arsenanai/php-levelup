@@ -1,0 +1,53 @@
+#!/usr/bin/env zsh
+# jc -- the Java course runner.
+#
+# One entry point for everything: logging mastery, spaced repetition, readiness
+# scoring. Zero dependencies: it is a zsh script that shells out to a single
+# Java file compiled on demand by the JDK's own compiler.
+#
+#   ./jc log 01 46     record mastery 46/50 for unit 01
+#   ./jc today         what is due for review right now
+#   ./jc status        per-domain readiness
+#   ./jc reset         wipe progress (with confirmation)
+
+set -euo pipefail
+
+ROOT="${0:A:h}"
+
+# --- resolve JAVA_HOME without depending on the user's shell ---------------
+#
+# An inherited JAVA_HOME is trusted ONLY if it is actually usable. A stale one
+# (pointing at a JDK that was since moved or deleted) is discarded rather than
+# fatal, so a long-lived shell survives a JDK upgrade instead of breaking ./jc.
+if [[ ! -x "${JAVA_HOME:-}/bin/javac" ]]; then
+  unset JAVA_HOME
+  for candidate in \
+      /opt/homebrew/opt/openjdk@25/libexec/openjdk.jdk/Contents/Home \
+      "$HOME/Library/Java/JavaVirtualMachines/openjdk-25.jdk/Contents/Home" \
+      /opt/homebrew/opt/openjdk@21/libexec/openjdk.jdk/Contents/Home \
+      /opt/homebrew/opt/openjdk/libexec/openjdk.jdk/Contents/Home \
+      "${HOME}/.sdkman/candidates/java/current"
+  do
+    [[ -x "$candidate/bin/javac" ]] && export JAVA_HOME="$candidate" && break
+  done
+fi
+
+if [[ -z "${JAVA_HOME:-}" || ! -x "$JAVA_HOME/bin/javac" ]]; then
+  print -u2 "ERROR: no JDK found (need bin/javac, not just bin/java). Install one, then re-run:
+    brew install openjdk@25
+  or set JAVA_HOME manually."
+  exit 1
+fi
+
+# Compile the runner on demand into out/ (nothing to install, nothing to fetch).
+RUNNER_OUT="$ROOT/out"
+mkdir -p "$RUNNER_OUT"
+
+RUNNER_SRC="$ROOT/runner/Jc.java"
+RUNNER_CLASS="$RUNNER_OUT/Jc.class"
+
+if [[ ! -f "$RUNNER_CLASS" || "$RUNNER_SRC" -nt "$RUNNER_CLASS" ]]; then
+  "$JAVA_HOME/bin/javac" --release 21 -d "$RUNNER_OUT" "$RUNNER_SRC"
+fi
+
+exec "$JAVA_HOME/bin/java" -cp "$RUNNER_OUT" Jc "$@"

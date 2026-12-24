@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+TASK_NUM="$1"
+
+if [[ -z "$TASK_NUM" ]]; then
+    echo "Usage: $0 <task-number>"
+    echo "Example: $0 01"
+    exit 1
+fi
+
+# Pad with zero if single digit
+TASK_NUM=$(printf "%02d" "$TASK_NUM" 2>/dev/null || echo "$TASK_NUM")
+
+TASK_DIR="task-${TASK_NUM}"
+
+if [[ ! -d "$TASK_DIR" ]]; then
+    echo "Error: task-${TASK_NUM} not found"
+    echo "Available tasks:"
+    ls -d task-*/ 2>/dev/null | sed 's/task-/  /;s/\///'
+    exit 1
+fi
+
+echo "Running tests for Task ${TASK_NUM}..."
+exec vendor/bin/phpunit --testdox --colors=always --filter "Task${TASK_NUM}Test"
